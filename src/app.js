@@ -4,21 +4,41 @@ import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 import todoRoutes from './routes/todoRoutes.js';
 
-const app = express();
+import path from 'path';
+import { fileURLToPath } from 'url';
+
 dotenv.config();
+const app = express();
 
 // Middleware
 app.use(cors());
 app.use(json());
+
+// Brancher les routes API
 app.use('/api/todos', todoRoutes);
 
-app.get("/", (_req, res) => {
-  res.render("index", { title: "Bienvenue sur mon API Express !" });
+// Définir __dirname pour les modules ES
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Servir les fichiers du frontend React
+app.use(express.static(path.join(__dirname, '../todolist/dist')));
+console.log('ici');
+
+// Fallback : si aucune route API n’est trouvée, renvoyer index.html
+app.get((_req, res) => {
+  res.sendFile(path.join(__dirname, '../todolist/dist', 'index.html'));
 });
+console.log('ici');
+
+
+app.get("/", (_req, res) => {
+  res.json({ message: "Bienvenue sur l’API Todo" });
+});
+console.log('ici');
 
 const PORT = process.env.PORT || 5000;
 
-// MongoDB connection
 const MONGODB_URI = process.env.MONGODB_URI; 
 
 mongoose
