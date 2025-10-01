@@ -3,6 +3,7 @@ import cors from 'cors';
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 import todoRoutes from './routes/todoRoutes.js';
+import { setupSwagger } from './swagger.js';
 
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -17,25 +18,25 @@ app.use(json());
 // Brancher les routes API
 app.use('/api/todos', todoRoutes);
 
+//Configure Swagger
+setupSwagger(app);
+
 // Définir __dirname pour les modules ES
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // Servir les fichiers du frontend React
 app.use(express.static(path.join(__dirname, '../todolist/dist')));
-console.log('ici');
 
 // Fallback : si aucune route API n’est trouvée, renvoyer index.html
 app.get((_req, res) => {
   res.sendFile(path.join(__dirname, '../todolist/dist', 'index.html'));
 });
-console.log('ici');
 
 
 app.get("/", (_req, res) => {
   res.json({ message: "Bienvenue sur l’API Todo" });
 });
-console.log('ici');
 
 const PORT = process.env.PORT || 5000;
 
@@ -47,6 +48,7 @@ mongoose
     console.log('MongoDB connected');
     app.listen(PORT, () => {
       console.log(`Server is running on port ${PORT}`);  
+      console.log(`Swagger UI: http://localhost:${PORT}/api-docs`);
     });
   })
   .catch((err) => {
